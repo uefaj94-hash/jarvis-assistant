@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050914">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050914;color:#d9f5ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;align-items:center;
+ padding:20px;
+}
+.app{width:100%;max-width:480px;text-align:center}
+h1{letter-spacing:7px;color:#35cfff;text-shadow:0 0 18px #008cff}
+.status{color:#7d9cac;font-size:13px;margin:12px}
+.orb{
+ width:190px;height:190px;border-radius:50%;
+ margin:35px auto;border:2px solid #19bfff;
+ box-shadow:0 0 25px #008cff, inset 0 0 30px #0077aa;
+ display:flex;align-items:center;justify-content:center;
+ animation:pulse 3s infinite;
+}
+.orb span{font-size:45px;color:#65e5ff;text-shadow:0 0 20px #00aaff}
+@keyframes pulse{
+ 50%{box-shadow:0 0 45px #008cff,inset 0 0 45px #0077aa}
+}
+#answer{
+ min-height:90px;padding:18px;border:1px solid #174c68;
+ border-radius:14px;background:#091626;line-height:2;
+}
+input{
+ width:100%;padding:16px;margin-top:18px;
+ border-radius:10px;border:1px solid #168ac0;
+ background:#07111f;color:white;font-size:16px;
+}
+.buttons{display:flex;gap:10px;margin-top:12px}
+button{
+ flex:1;padding:14px;border:1px solid #168ac0;
+ border-radius:10px;background:#073052;color:#bcefff;
+ font-size:15px;
+}
+button:active{background:#0877ae}
+small{display:block;color:#66869a;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>J.A.R.V.I.S</h1>
+<div class="status" id="status">SYSTEM ONLINE • نسخه اولیه 0.1</div>
+<div class="orb"><span>J</span></div>
+<div id="answer">سلام. من جارویس هستم. آماده دریافت فرمان شما هستم.</div>
+<input id="command" placeholder="دستور خود را وارد کنید...">
+<div class="buttons">
+<button onclick="sendCommand()">ارسال فرمان</button>
+<button onclick="listen()">🎙 صحبت</button>
+</div>
+<button style="width:100%;margin-top:10px" onclick="speak(document.getElementById('answer').innerText)">🔊 پخش صدا</button>
+<small>JARVIS PERSONAL ASSISTANT</small>
+</div>
+<script>
+const answer=document.getElementById("answer");
+const statusText=document.getElementById("status");
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  statusText.textContent="صدای مرورگر پشتیبانی نمی‌شود";
+  return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="fa-IR";
+ msg.rate=0.9;
+ msg.pitch=0.8;
+ speechSynthesis.speak(msg);
+}
+
+function sendCommand(){
+ const input=document.getElementById("command");
+ const text=input.value.trim();
+ if(!text)return;
+ let reply="فرمان شما دریافت شد. هنوز اتصال هوش مصنوعی من فعال نشده است.";
+ if(text.includes("سلام"))reply="سلام قربان. در خدمت شما هستم.";
+ else if(text.includes("اسم"))reply="من JARVIS هستم، دستیار شخصی شما.";
+ else if(text.includes("ساعت"))reply="ساعت گوشی شما: "+new Date().toLocaleTimeString("fa-IR");
+ else if(text.includes("تاریخ"))reply="تاریخ امروز: "+new Date().toLocaleDateString("fa-IR");
+ else if(text.includes("خداحافظ"))reply="به امید دیدار. سیستم در حالت آماده‌باش قرار گرفت.";
+ answer.textContent=reply;
+ input.value="";
+ speak(reply);
+}
+
+function listen(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  statusText.textContent="تشخیص صدا در این مرورگر پشتیبانی نمی‌شود.";
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="fa-IR";
+ recognition.onstart=()=>statusText.textContent="در حال گوش دادن...";
+ recognition.onresult=(event)=>{
+  document.getElementById("command").value=event.results[0][0].transcript;
+  sendCommand();
+ };
+ recognition.onerror=()=>statusText.textContent="خطا در دریافت صدا؛ مجوز میکروفون را بررسی کنید.";
+ recognition.onend=()=>statusText.textContent="SYSTEM ONLINE";
+ recognition.start();
+}
+</script>
+</body>
+</html>
